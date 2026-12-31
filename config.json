@@ -1,0 +1,10 @@
+{
+    "API_URL_PRODUCTION":"https://127.0.0.1/homeaccountws/api/",
+    "API_URL":"https://127.0.0.1:7059/api/",
+    "CODE_MOD":{
+        "GETHOMEACCOUNT_CODE_ITEM":"gethomeaccount_code_item",
+        "LOAD_DATA_HOMEACCOUNT_CODE":"load_data_homeaccount_code",
+        "SAVE_DATA_HOMEACCOUNT_CODE":"save_data_homeaccount_code"
+    }
+    
+}

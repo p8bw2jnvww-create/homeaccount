@@ -1,0 +1,382 @@
+/* =========================================
+   薰衣草灰 (#C4BAD0) 溫潤微立體風設計系統
+   ========================================= */
+:root {
+  --bg-base: #C4BAD0;
+  --bg-surface: #C9C0D4;
+  --shadow-light: #DFD8E8;
+  --shadow-dark: #A095AE;
+  --shadow-light-soft: rgba(235, 229, 242, 0.72);
+  --shadow-dark-soft: rgba(140, 128, 156, 0.55);
+
+  --text-primary: #2F2838;
+  --text-secondary: #534A61;
+  --accent-close: #6E3B4B;
+
+  --radius-lg: 28px;
+  --radius-md: 24px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  min-height: 100%;
+  min-height: 100dvh;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC",
+    "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding:
+    max(24px, env(safe-area-inset-top))
+    max(20px, env(safe-area-inset-right))
+    max(28px, env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
+  background: linear-gradient(145deg, #CBC2D6 0%, #C4BAD0 55%, #BCB1C9 100%);
+}
+
+/* 主容器 */
+.app-container {
+  width: 100%;
+  max-width: 680px;
+  min-height: min(680px, calc(100dvh - 56px));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 36px;
+}
+
+/* 頂部時鐘卡片（柔和微凸） */
+.clock-card {
+  width: 100%;
+  padding: 28px 24px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(145deg, #CEC5D9, #BEB4CA);
+  box-shadow:
+    10px 10px 22px var(--shadow-dark-soft),
+    -10px -10px 22px var(--shadow-light-soft);
+  text-align: center;
+  user-select: none;
+}
+
+.clock-time {
+  font-size: clamp(2.5rem, 8vw, 3.75rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.clock-date {
+  margin-top: 8px;
+  font-size: clamp(0.95rem, 3vw, 1.125rem);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+
+/* 按鈕網格：電腦與手機皆維持 2×2 */
+.menu-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  align-content: center;
+}
+
+/* 溫潤微立體按鈕 */
+.nav-btn {
+  appearance: none;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  min-height: 160px;
+  padding: 24px 16px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(145deg, #D1C8DC, #BCB2C9);
+  box-shadow:
+    10px 10px 20px var(--shadow-dark-soft),
+    -10px -10px 20px var(--shadow-light-soft);
+  color: var(--text-primary);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+  user-select: none;
+}
+
+.btn-label {
+  font-size: clamp(1.25rem, 3.2vw, 1.6rem);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+/* 關閉畫面按鈕僅微調文字色調以示區別 */
+.nav-btn-close {
+  color: var(--accent-close);
+}
+
+/* 滑鼠懸停（僅支援 hover 的裝置） */
+@media (hover: hover) {
+  .nav-btn:hover {
+    background: linear-gradient(145deg, #D6CEE0, #C0B6CC);
+    transform: translateY(-2px);
+    box-shadow:
+      12px 12px 24px var(--shadow-dark-soft),
+      -12px -12px 24px var(--shadow-light-soft);
+  }
+}
+
+/* 按下時內凹回饋 */
+.nav-btn:active {
+  transform: translateY(1px) scale(0.985);
+  background: linear-gradient(145deg, #BDB3C9, #CEC5D8);
+  box-shadow:
+    inset 7px 7px 14px var(--shadow-dark-soft),
+    inset -7px -7px 14px var(--shadow-light-soft);
+}
+
+/* 鍵盤焦點提示 */
+.nav-btn:focus-visible {
+  box-shadow:
+    0 0 0 3px rgba(83, 74, 97, 0.45),
+    10px 10px 20px var(--shadow-dark-soft),
+    -10px -10px 20px var(--shadow-light-soft);
+}
+
+/* 手機版調整（涵蓋 iPhone 17 Pro Max 約 440px 寬度） */
+@media (max-width: 520px) {
+  body {
+    align-items: stretch;
+    padding:
+      max(18px, env(safe-area-inset-top))
+      max(18px, env(safe-area-inset-right))
+      max(24px, env(safe-area-inset-bottom))
+      max(18px, env(safe-area-inset-left));
+  }
+
+  .app-container {
+    min-height: 100%;
+    justify-content: flex-start;
+    gap: 32px;
+  }
+
+  .clock-card {
+    padding: 26px 16px;
+    border-radius: 24px;
+    box-shadow:
+      8px 8px 18px var(--shadow-dark-soft),
+      -8px -8px 18px var(--shadow-light-soft);
+  }
+
+  .menu-grid {
+    gap: 18px;
+    align-content: center;
+  }
+
+  .nav-btn {
+    min-height: 148px;
+    padding: 18px 12px;
+    border-radius: 22px;
+    box-shadow:
+      8px 8px 16px var(--shadow-dark-soft),
+      -8px -8px 16px var(--shadow-light-soft);
+  }
+
+  .btn-label {
+    font-size: 1.25rem;
+    letter-spacing: 0.08em;
+  }
+}
+
+/* 子頁面共用排版（例如 code_mod.html） */
+.page-container {
+  justify-content: flex-start;
+  gap: 24px;
+  padding-top: 64px;
+}
+
+.page-close-btn {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top));
+  right: max(18px, env(safe-area-inset-right));
+  z-index: 100;
+  min-height: auto;
+  padding: 12px 20px;
+  border-radius: 18px;
+}
+
+.page-close-btn .btn-label {
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+}
+
+.page-content {
+  flex: 1;
+}
+
+/* 表單卡片與下拉選單（扁平化樣式） */
+.field-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  text-align: left;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background-color: rgba(255, 255, 255, 0.28);
+  border: 1px solid rgba(83, 74, 97, 0.22);
+  box-shadow: none;
+}
+
+.field-label {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--text-primary);
+}
+
+.form-select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid rgba(83, 74, 97, 0.3);
+  outline: none;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--text-primary);
+  background-color: rgba(255, 255, 255, 0.65);
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.form-select:focus-visible {
+  border-color: var(--text-secondary);
+  box-shadow: 0 0 0 2px rgba(83, 74, 97, 0.25);
+}
+
+/* 扁平化代碼表格 */
+.table-card {
+  gap: 14px;
+}
+
+.table-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.code-table {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.code-table th,
+.code-table td {
+  padding: 8px;
+  border: 1px solid rgba(83, 74, 97, 0.2);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.code-table th {
+  background-color: rgba(83, 74, 97, 0.12);
+  color: var(--text-primary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.table-input {
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid rgba(83, 74, 97, 0.25);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.92rem;
+  color: var(--text-primary);
+  background-color: rgba(255, 255, 255, 0.7);
+  outline: none;
+}
+
+.table-input:focus {
+  border-color: var(--text-secondary);
+  box-shadow: 0 0 0 2px rgba(83, 74, 97, 0.2);
+}
+
+.table-input.is-readonly {
+  background-color: rgba(83, 74, 97, 0.08);
+  color: var(--text-secondary);
+  cursor: not-allowed;
+}
+
+.table-input.is-invalid {
+  border-color: #b43c4e;
+  box-shadow: 0 0 0 2px rgba(180, 60, 78, 0.25);
+}
+
+.table-action-cell {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.flat-btn {
+  appearance: none;
+  border: 1px solid rgba(83, 74, 97, 0.3);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  background-color: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+}
+
+.flat-btn:hover {
+  background-color: rgba(255, 255, 255, 0.85);
+}
+
+.flat-btn-primary {
+  background-color: var(--text-secondary);
+  border-color: var(--text-secondary);
+  color: #fff;
+}
+
+.flat-btn-primary:hover {
+  background-color: var(--text-primary);
+}
+
+.flat-btn-danger {
+  padding: 6px 12px;
+  color: var(--accent-close);
+  border-color: rgba(110, 59, 75, 0.35);
+  background-color: rgba(255, 255, 255, 0.5);
+}
+
+.flat-btn-danger:hover {
+  background-color: rgba(110, 59, 75, 0.12);
+}

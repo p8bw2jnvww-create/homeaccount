@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#C4BAD0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>代碼維護 - 家庭記帳</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <button type="button" id="btn-close-page" class="nav-btn nav-btn-close page-close-btn">
+    <span class="btn-label">關閉畫面</span>
+  </button>
+
+  <main class="app-container page-container">
+    <section class="page-content" aria-label="代碼維護內容區">
+      <div class="field-card">
+        <label for="code-item-select" class="field-label">代碼項目</label>
+        <select id="code-item-select" class="form-select">
+          <option value="">請選擇代碼項目</option>
+        </select>
+      </div>
+
+      <div id="code-table-card" class="field-card table-card" hidden>
+        <div class="table-toolbar">
+          <button type="button" id="btn-add-row" class="flat-btn flat-btn-primary">新增</button>
+          <button type="button" id="btn-save-table" class="flat-btn">儲存</button>
+        </div>
+        <div class="table-wrapper">
+          <table class="code-table">
+            <thead>
+              <tr>
+                <th>代碼</th>
+                <th>代碼說明</th>
+                <th>項目</th>
+                <th>項目說明</th>
+                <th>序號</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="code-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+      const closeBtnEl = document.getElementById("btn-close-page");
+      const codeItemSelectEl = document.getElementById("code-item-select");
+      const tableCardEl = document.getElementById("code-table-card");
+      const tableBodyEl = document.getElementById("code-table-body");
+      const addRowBtnEl = document.getElementById("btn-add-row");
+      const saveTableBtnEl = document.getElementById("btn-save-table");
+      let appConfig = null;
+      let currentItem = "";
+
+      function syncItemDescReadonly() {
+        const rows = tableBodyEl.querySelectorAll("tr");
+        rows.forEach(function (tr, idx) {
+          ["ITEM", "ITEMDESC"].forEach(function (fieldKey) {
+            const input = tr.querySelector('[data-field="' + fieldKey + '"]');
+            if (!input) return;
+            if (idx === 0) {
+              input.readOnly = false;
+              input.classList.remove("is-readonly");
+            } else {
+              input.readOnly = true;
+              input.classList.add("is-readonly");
+            }
+          });
+        });
+      }
+
+      function createTableRow(rowData, rowIndex) {
+        const tr = document.createElement("tr");
+
+        const fields = [
+          { key: "CODE", type: "text" },
+          { key: "DESC1", type: "text" },
+          { key: "ITEM", type: "text" },
+          { key: "ITEMDESC", type: "text" },
+          { key: "SORTSEQ", type: "number" }
+        ];
+
+        fields.forEach(function (field) {
+          const td = document.createElement("td");
+          const input = document.createElement("input");
+          input.type = field.type;
+          input.className = "table-input";
+          input.dataset.field = field.key;
+          input.value = rowData[field.key] ?? "";
+
+          input.addEventListener("input", function () {
+            if (input.value.trim() !== "") {
+              input.classList.remove("is-invalid");
+            }
+          });
+
+          if (field.key === "ITEM" || field.key === "ITEMDESC") {
+            if (rowIndex > 0) {
+              input.readOnly = true;
+              input.classList.add("is-readonly");
+            }
+            input.addEventListener("input", function () {
+              const firstRow = tableBodyEl.querySelector("tr");
+              if (firstRow && tr === firstRow) {
+                const newVal = input.value;
+                tableBodyEl.querySelectorAll("tr").forEach(function (otherTr, i) {
+                  if (i > 0) {
+                    const otherInput = otherTr.querySelector('[data-field="' + field.key + '"]');
+                    if (otherInput) otherInput.value = newVal;
+                  }
+                });
+              }
+            });
+          }
+
+          td.appendChild(input);
+          tr.appendChild(td);
+        });
+
+        const actionTd = document.createElement("td");
+        actionTd.className = "table-action-cell";
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "flat-btn flat-btn-danger";
+        delBtn.textContent = "刪除";
+        delBtn.addEventListener("click", function () {
+          tr.remove();
+          syncItemDescReadonly();
+        });
+        actionTd.appendChild(delBtn);
+        tr.appendChild(actionTd);
+
+        return tr;
+      }
+
+      function renderCodeTable(rows) {
+        if (!tableBodyEl || !tableCardEl) return;
+        tableBodyEl.innerHTML = "";
+        rows.forEach(function (row, idx) {
+          tableBodyEl.appendChild(createTableRow(row, idx));
+        });
+        tableCardEl.hidden = false;
+        syncItemDescReadonly();
+      }
+
+      function collectTableData() {
+        const result = [];
+        tableBodyEl.querySelectorAll("tr").forEach(function (tr) {
+          const item = {};
+          tr.querySelectorAll("input[data-field]").forEach(function (input) {
+            item[input.dataset.field] = input.value;
+          });
+          result.push(item);
+        });
+        return result;
+      }
+
+      if (addRowBtnEl) {
+        addRowBtnEl.addEventListener("click", function () {
+          const rows = tableBodyEl.querySelectorAll("tr");
+          let firstItem = currentItem;
+          let firstItemDesc = "";
+          if (rows.length > 0) {
+            const firstTr = rows[0];
+            const itemInput = firstTr.querySelector('[data-field="ITEM"]');
+            const descInput = firstTr.querySelector('[data-field="ITEMDESC"]');
+            firstItem = itemInput ? itemInput.value : currentItem;
+            firstItemDesc = descInput ? descInput.value : "";
+          }
+          const nextSeq = rows.length + 1;
+          const newRow = createTableRow(
+            {
+              CODE: "",
+              DESC1: "",
+              ITEM: firstItem,
+              ITEMDESC: firstItemDesc,
+              SORTSEQ: nextSeq
+            },
+            rows.length
+          );
+          tableBodyEl.appendChild(newRow);
+          syncItemDescReadonly();
+        });
+      }
+
+      async function saveCodeData(rows) {
+        try {
+          const config = await getConfig();
+          const apiUrl = config.API_URL + config.CODE_MOD.SAVE_DATA_HOMEACCOUNT_CODE;
+
+          const apiRes = await fetch(apiUrl, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(rows)
+          });
+
+          if (!apiRes.ok) {
+            throw new Error("API 呼叫失敗：" + apiRes.status);
+          }
+
+          const resJson = await apiRes.json();
+          console.log("SAVE_DATA_HOMEACCOUNT_CODE:", apiUrl, resJson);
+        } catch (err) {
+          console.error("呼叫儲存代碼資料 API 發生錯誤：", err);
+        }
+      }
+
+      if (saveTableBtnEl) {
+        const fieldLabels = {
+          CODE: "代碼",
+          DESC1: "代碼說明",
+          ITEM: "項目",
+          ITEMDESC: "項目說明",
+          SORTSEQ: "序號"
+        };
+
+        saveTableBtnEl.addEventListener("click", function () {
+          let firstInvalidInput = null;
+          let errorMessage = "";
+          const seqMap = new Map();
+
+          tableBodyEl.querySelectorAll("tr").forEach(function (tr, rowIndex) {
+            const seqInput = tr.querySelector('[data-field="SORTSEQ"]');
+            const seqVal = seqInput ? seqInput.value.trim() : "";
+            const rowLabel = seqVal ? "序號 " + seqVal : "第 " + (rowIndex + 1) + " 列";
+
+            tr.querySelectorAll("input[data-field]").forEach(function (input) {
+              input.classList.remove("is-invalid");
+              if (input.value.trim() === "") {
+                input.classList.add("is-invalid");
+                if (!firstInvalidInput) {
+                  firstInvalidInput = input;
+                  const label = fieldLabels[input.dataset.field] || input.dataset.field;
+                  errorMessage = rowLabel + " 的「" + label + "」不可為空值";
+                }
+              }
+            });
+
+            if (seqVal !== "") {
+              if (seqMap.has(seqVal)) {
+                seqInput.classList.add("is-invalid");
+                seqMap.get(seqVal).classList.add("is-invalid");
+                if (!firstInvalidInput) {
+                  firstInvalidInput = seqInput;
+                  errorMessage = "序號「" + seqVal + "」重複，請確認";
+                }
+              } else {
+                seqMap.set(seqVal, seqInput);
+              }
+            }
+          });
+
+          if (firstInvalidInput) {
+            alert(errorMessage);
+            firstInvalidInput.focus();
+            return;
+          }
+
+          const data = collectTableData();
+          console.log("SAVE_DATA:", data);
+          saveCodeData(data);
+        });
+      }
+
+      async function getConfig() {
+        if (appConfig) return appConfig;
+        const configRes = await fetch("config.json");
+        if (!configRes.ok) {
+          throw new Error("讀取 config.json 失敗：" + configRes.status);
+        }
+        appConfig = await configRes.json();
+        return appConfig;
+      }
+
+      if (closeBtnEl) {
+        closeBtnEl.addEventListener("click", function () {
+          window.close();
+        });
+      }
+
+      async function loadCodeData(itemValue) {
+        if (!itemValue) return;
+        try {
+          const config = await getConfig();
+          const apiUrl = config.API_URL + config.CODE_MOD.LOAD_DATA_HOMEACCOUNT_CODE;
+
+          const apiRes = await fetch(apiUrl, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ ITEM: itemValue })
+          });
+
+          if (!apiRes.ok) {
+            throw new Error("API 呼叫失敗：" + apiRes.status);
+          }
+
+          const resJson = await apiRes.json();
+          console.log("LOAD_DATA_HOMEACCOUNT_CODE:", apiUrl, resJson);
+          const rows = Array.isArray(resJson && resJson.data) ? resJson.data : [];
+          renderCodeTable(rows);
+        } catch (err) {
+          console.error("呼叫載入代碼資料 API 發生錯誤：", err);
+        }
+      }
+
+      if (codeItemSelectEl) {
+        codeItemSelectEl.addEventListener("change", function () {
+          const selectedValue = codeItemSelectEl.value;
+          currentItem = selectedValue;
+          console.log("選取的代碼項目:", selectedValue);
+          if (selectedValue) {
+            loadCodeData(selectedValue);
+          } else if (tableCardEl && tableBodyEl) {
+            tableBodyEl.innerHTML = "";
+            tableCardEl.hidden = true;
+          }
+        });
+      }
+
+      async function loadCodeItems() {
+        try {
+          const config = await getConfig();
+          const apiUrl = config.API_URL + config.CODE_MOD.GETHOMEACCOUNT_CODE_ITEM;
+
+          const apiRes = await fetch(apiUrl, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({})
+          });
+
+          if (!apiRes.ok) {
+            throw new Error("API 呼叫失敗：" + apiRes.status);
+          }
+
+          const resJson = await apiRes.json();
+          console.log("GETHOMEACCOUNT_CODE_ITEM:", apiUrl, resJson);
+
+          if (codeItemSelectEl) {
+            const items = Array.isArray(resJson && resJson.data) ? resJson.data : [];
+            codeItemSelectEl.innerHTML = '<option value="">請選擇代碼項目</option>';
+            items.forEach(function (item) {
+              const option = document.createElement("option");
+              option.value = item.ITEM ?? "";
+              option.textContent = item.ITEMDESC ?? "";
+              codeItemSelectEl.appendChild(option);
+            });
+          }
+        } catch (err) {
+          console.error("呼叫代碼 API 發生錯誤：", err);
+        }
+      }
+
+      loadCodeItems();
+    })();
+  </script>
+</body>
+</html>
