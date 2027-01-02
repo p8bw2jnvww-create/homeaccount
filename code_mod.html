@@ -209,6 +209,14 @@
 
           const resJson = await apiRes.json();
           console.log("SAVE_DATA_HOMEACCOUNT_CODE:", apiUrl, resJson);
+
+          if (resJson && resJson.err === "") {
+            alert("存檔成功");
+            const savedItem = rows.length > 0 ? (rows[0].ITEM || "") : "";
+            await loadCodeItems(savedItem);
+          } else {
+            alert((resJson && resJson.err) || "存檔失敗");
+          }
         } catch (err) {
           console.error("呼叫儲存代碼資料 API 發生錯誤：", err);
         }
@@ -298,7 +306,7 @@
             headers: {
               "Content-Type": "application/json"
             },
-            body: JSON.stringify({ ITEM: itemValue })
+            body: JSON.stringify({ ITEM: [itemValue] })
           });
 
           if (!apiRes.ok) {
@@ -328,7 +336,7 @@
         });
       }
 
-      async function loadCodeItems() {
+      async function loadCodeItems(selectedValue) {
         try {
           const config = await getConfig();
           const apiUrl = config.API_URL + config.CODE_MOD.GETHOMEACCOUNT_CODE_ITEM;
@@ -357,6 +365,11 @@
               option.textContent = item.ITEMDESC ?? "";
               codeItemSelectEl.appendChild(option);
             });
+
+            if (selectedValue) {
+              codeItemSelectEl.value = selectedValue;
+              currentItem = codeItemSelectEl.value;
+            }
           }
         } catch (err) {
           console.error("呼叫代碼 API 發生錯誤：", err);

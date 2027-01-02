@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#C4BAD0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>明細輸入 - 家庭記帳</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <button type="button" id="btn-close-page" class="nav-btn nav-btn-close page-close-btn">
+    <span class="btn-label">關閉畫面</span>
+  </button>
+
+  <main class="app-container page-container">
+    <section class="page-content" aria-label="明細輸入內容區">
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+      const closeBtnEl = document.getElementById("btn-close-page");
+      let appConfig = null;
+
+      async function getConfig() {
+        if (appConfig) return appConfig;
+        const configRes = await fetch("config.json", { cache: "no-store" });
+        if (!configRes.ok) {
+          throw new Error("讀取 config.json 失敗：" + configRes.status);
+        }
+        appConfig = await configRes.json();
+        return appConfig;
+      }
+
+      async function loadCodeData() {
+        try {
+          const config = await getConfig();
+          const apiUrl = config.API_URL + config.LIST_INPUT.LOAD_DATA_HOMEACCOUNT_CODE;
+
+          const apiRes = await fetch(apiUrl, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ ITEM: ["LIST", "INCOME"] })
+          });
+
+          if (!apiRes.ok) {
+            throw new Error("API 呼叫失敗：" + apiRes.status);
+          }
+
+          const resJson = await apiRes.json();
+          console.log("LOAD_DATA_HOMEACCOUNT_CODE:", apiUrl, resJson);
+        } catch (err) {
+          console.error("呼叫載入代碼資料 API 發生錯誤：", err);
+        }
+      }
+
+      if (closeBtnEl) {
+        closeBtnEl.addEventListener("click", function () {
+          window.close();
+        });
+      }
+
+      loadCodeData();
+    })();
+  </script>
+</body>
+</html>

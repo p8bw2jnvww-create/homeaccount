@@ -6,6 +6,7 @@
   const clockTimeEl = document.getElementById("clock-time");
   const clockDateEl = document.getElementById("clock-date");
   const closeBtnEl = document.getElementById("btn-close");
+  const entryBtnEl = document.querySelector('[data-action="entry"]');
   const codesBtnEl = document.querySelector('[data-action="codes"]');
 
   function pad(num) {
@@ -34,6 +35,13 @@
   // 初始化並每秒更新時鐘
   updateClock();
   setInterval(updateClock, 1000);
+
+  // 明細輸入按鈕：開啟新分頁
+  if (entryBtnEl) {
+    entryBtnEl.addEventListener("click", function () {
+      window.open("list_input.html", "_blank");
+    });
+  }
 
   // 代碼維護按鈕：開啟新分頁
   if (codesBtnEl) {
